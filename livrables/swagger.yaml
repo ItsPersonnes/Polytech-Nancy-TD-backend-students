@@ -37,6 +37,36 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Task'
+        get:
+            tags: [ tasks ]
+            summary: Récupérer toutes les tâches
+            operationId: getAllTasks
+            parameters:
+                -   in: query
+                    name: todo-only
+                    required: false
+                    description: Filtrer uniquement les tâches non terminées
+                    schema:
+                        type: boolean
+                        example: true
+            responses:
+                '200':
+                    description: Tâches récupérées avec succès
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Task'
+                '204':
+                    description: Aucune tâche trouvée
+        delete:
+            tags: [ tasks ]
+            summary: Supprimer toutes les tâches
+            operationId: deleteAllTasks
+            responses:
+                '204':
+                    description: Toutes les tâches ont été supprimées
 
     /tasks/{id}:
         parameters:
@@ -61,6 +91,43 @@ paths:
                                 $ref: '#/components/schemas/Task'
                 '404':
                     description: Tâche non trouvée
+        delete:
+            tags: [ tasks ]
+            summary: Supprimer une tâche
+            operationId: deleteTaskById
+            responses:
+                '204':
+                    description: Tâche supprimée avec succès
+                '404':
+                    description: Tâche non trouvée
+        put:
+            tags: [ tasks ]
+            summary: Modifier une tâche
+            operationId: updateTaskById
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Task'
+            responses:
+                '204':
+                    description: Tâche modifiée avec succès
+                '404':
+                    description: Tâche non trouvée
+    /tasks/count:
+        get:
+            tags: [ tasks ]
+            summary: Compter les tâches
+            operationId: countTasks
+            responses:
+                '200':
+                    description: Nombre total de tâches
+                    content:
+                        application/json:
+                            schema:
+                                type: integer
+                                example: 3
 components:
     schemas:
         Task:

@@ -8,9 +8,11 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.nonNull;
@@ -63,10 +65,73 @@ public class Application {
             return;
         }
         //endregion
+        // GET /tasks
+        if ("GET".equals(method) && path.equals("/tasks")) {
+            String todoOnlyParam = exchange.getRequestURI().getQuery();
+            boolean todoOnly = todoOnlyParam != null && todoOnlyParam.contains("todo-only=true");
 
-        // Otherwise → 404
+            List<Task> tasks;
+            if (todoOnly) {
+                tasks = dao.findAll().stream()
+                        .filter(t -> !t.done())
+                        .collect(Collectors.toList());
+            } else {
+                tasks = dao.findAll();
+            }
+
+            if (tasks.isEmpty()) {
+                sendResponse(exchange, 204, null);
+            } else {
+                sendResponse(exchange, 200, JsonUtils.serialize(tasks));
+            }
+            return;
+        }
+        // DELETE /tasks/{id}
+        if ("DELETE".equals(method) && m.matches()) {
+            int id = Integer.parseInt(m.group(1));
+            boolean deleted = dao.deleteById(id);
+
+            if (deleted) {
+                sendResponse(exchange, 204, null);
+            } else {
+                sendResponse(exchange, 404, null);
+            }
+            return;
+        }
+        // PUT /tasks/{id}
+        if ("PUT".equals(method) && m.matches()) {
+            int id = Integer.parseInt(m.group(1));
+            Optional<Task> existing = dao.findById(id);
+
+            if (existing.isEmpty()) {
+                sendResponse(exchange, 404, null);
+                return;
+            }
+
+            String body = new String(exchange.getRequestBody().readAllBytes());
+            Task updated = JsonUtils.deserialize(body, Task.class);
+            dao.update(updated);
+
+            sendResponse(exchange, 204, null);
+            return;
+        }
+        // DELETE /tasks
+        if ("DELETE".equals(method) && path.equals("/tasks")) {
+            dao.deleteAll();
+            sendResponse(exchange, 204, null);
+            return;
+        }
+
+        // GET /tasks/count
+        if ("GET".equals(method) && path.equals("/tasks/count")) {
+            sendResponse(exchange, 200, String.valueOf(dao.count()));
+            return;
+        }
+
+        // Sinon → 404
         sendResponse(exchange, 404, null);
     }
+
 
     private static void sendResponse(HttpExchange exchange, int status, String json) throws IOException {
         if(nonNull(json)) {

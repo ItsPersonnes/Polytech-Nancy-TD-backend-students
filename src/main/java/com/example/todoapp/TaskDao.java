@@ -1,8 +1,6 @@
 package com.example.todoapp;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * Data Access Object for {@link Task} model.
@@ -19,6 +17,7 @@ public class TaskDao {
 
     /**
      * Persist {@link Task} model.
+     *
      * @param task task to save.
      * @return task model.
      */
@@ -29,10 +28,31 @@ public class TaskDao {
 
     /**
      * Retrieve {@link Task} model by id.
+     *
      * @param id identifier of the {@link Task}.
      * @return {@link Task} model wrapped by Optional.
      */
     public Optional<Task> findById(int id) {
         return Optional.ofNullable(storage.get(id));
+    }
+
+    public List<Task> findAll() {
+        return new ArrayList<>(storage.values());
+    }
+
+    public boolean deleteById(int id) {
+        return storage.remove(id) != null;
+    }
+
+    public void update(Task task) {
+        storage.put(task.id(), task);
+    }
+
+    public void deleteAll() {
+        storage.clear();
+    }
+
+    public int count() {
+        return storage.size();
     }
 }

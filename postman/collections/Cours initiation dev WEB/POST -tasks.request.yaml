@@ -1,0 +1,18 @@
+$kind: http-request
+name: POST /tasks
+url: "{{baseUrl}}/tasks"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"id\": 4,\r
+
+    \    \"title\": \"Nouvelle tâche\",\r
+
+    \    \"description\": \"Description.\",\r
+
+    \    \"done\": false\r
+
+    }"
+order: 4401848319894888

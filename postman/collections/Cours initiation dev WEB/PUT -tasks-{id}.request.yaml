@@ -1,0 +1,18 @@
+$kind: http-request
+name: PUT /tasks/{id}
+url: "{{baseUrl}}/tasks/2"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"id\": 2,\r
+
+    \    \"title\": \"Valider mon PIVE\",\r
+
+    \    \"description\": \"PIVE Club Poker.\",\r
+
+    \    \"done\": false\r
+
+    }"
+order: 3991139925256910

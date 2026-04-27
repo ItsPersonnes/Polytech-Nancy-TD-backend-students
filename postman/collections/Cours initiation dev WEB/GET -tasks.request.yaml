@@ -1,0 +1,5 @@
+$kind: http-request
+name: GET /tasks
+url: "{{baseUrl}}/tasks"
+method: GET
+order: 3623979846725030
