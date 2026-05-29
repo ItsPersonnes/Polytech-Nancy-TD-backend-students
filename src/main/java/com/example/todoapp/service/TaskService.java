@@ -5,8 +5,7 @@ import com.example.todoapp.dto.CreateTaskDto;
 import com.example.todoapp.dto.ErrorDto;
 import com.example.todoapp.dto.UpdateTaskDto;
 import com.example.todoapp.model.Task;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +13,6 @@ import java.util.Optional;
 
 public class TaskService {
 
-    private static final Logger log = LoggerFactory.getLogger(TaskService.class);
     private final TaskDao dao;
 
     public TaskService(TaskDao dao) {
