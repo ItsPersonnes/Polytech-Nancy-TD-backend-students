@@ -1,6 +1,6 @@
 $kind: http-request
 name: PUT /tasks/{id}
-url: "{{baseUrl}}/tasks/2"
+url: "{{baseUrl}}/tasks/7"
 method: PUT
 body:
   type: json

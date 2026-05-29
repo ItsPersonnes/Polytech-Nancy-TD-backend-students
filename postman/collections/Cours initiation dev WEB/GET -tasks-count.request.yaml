@@ -1,6 +1,5 @@
 $kind: http-request
 name: GET /tasks/count
-url: |
-  {{baseUrl}}/tasks/count
+url: "{{baseUrl}}/tasks/count"
 method: GET
 order: 3790944962358115

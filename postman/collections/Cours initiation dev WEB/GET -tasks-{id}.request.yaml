@@ -1,5 +1,5 @@
 $kind: http-request
 name: GET /tasks/{id}
-url: "{{baseUrl}}/tasks/1"
+url: "{{baseUrl}}/tasks/2"
 method: GET
 order: 859591869273584

@@ -23,7 +23,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/Task'
+                            $ref: '#/components/schemas/CreateTask'
             responses:
                 '201':
                     description: Tâche créée avec succès
@@ -37,6 +37,14 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Task'
+                '400':
+                    description: Données invalides
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Error'
         get:
             tags: [ tasks ]
             summary: Récupérer toutes les tâches
@@ -68,6 +76,20 @@ paths:
                 '204':
                     description: Toutes les tâches ont été supprimées
 
+    /tasks/count:
+        get:
+            tags: [ tasks ]
+            summary: Compter les tâches
+            operationId: countTasks
+            responses:
+                '200':
+                    description: Nombre total de tâches
+                    content:
+                        application/json:
+                            schema:
+                                type: integer
+                                example: 3
+
     /tasks/{id}:
         parameters:
             -   in: path
@@ -91,15 +113,6 @@ paths:
                                 $ref: '#/components/schemas/Task'
                 '404':
                     description: Tâche non trouvée
-        delete:
-            tags: [ tasks ]
-            summary: Supprimer une tâche
-            operationId: deleteTaskById
-            responses:
-                '204':
-                    description: Tâche supprimée avec succès
-                '404':
-                    description: Tâche non trouvée
         put:
             tags: [ tasks ]
             summary: Modifier une tâche
@@ -109,30 +122,40 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/Task'
+                            $ref: '#/components/schemas/UpdateTask'
             responses:
                 '204':
                     description: Tâche modifiée avec succès
-                '404':
-                    description: Tâche non trouvée
-    /tasks/count:
-        get:
-            tags: [ tasks ]
-            summary: Compter les tâches
-            operationId: countTasks
-            responses:
-                '200':
-                    description: Nombre total de tâches
+                '400':
+                    description: Données invalides
                     content:
                         application/json:
                             schema:
-                                type: integer
-                                example: 3
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/Error'
+                '404':
+                    description: Tâche non trouvée
+        delete:
+            tags: [ tasks ]
+            summary: Supprimer une tâche
+            operationId: deleteTaskById
+            responses:
+                '204':
+                    description: Tâche supprimée avec succès
+                '404':
+                    description: Tâche non trouvée
+
 components:
     schemas:
         Task:
             type: object
-            description: Représentation d'une tâche
+            description: Représentation complète d'une tâche (réponse)
+            required:
+                - id
+                - title
+                - description
+                - done
             properties:
                 id:
                     type: integer
@@ -140,15 +163,75 @@ components:
                 title:
                     type: string
                     nullable: false
+                    maxLength: 50
                     example: Acheter du lait
                 description:
                     type: string
-                    nullable: true
+                    nullable: false
+                    maxLength: 255
                     example: 2L demi-écrémé
                 done:
                     type: boolean
                     nullable: false
                     example: false
+
+        CreateTask:
+            type: object
+            description: >
+                Corps de la requête pour créer une tâche.
+                L'identifiant est généré automatiquement par le serveur.
+                Le champ `done` est ignoré à la création (toujours false).
             required:
-                - id
                 - title
+                - description
+            properties:
+                title:
+                    type: string
+                    nullable: false
+                    maxLength: 50
+                    example: Acheter du lait
+                description:
+                    type: string
+                    nullable: false
+                    maxLength: 255
+                    example: 2L demi-écrémé
+
+        UpdateTask:
+            type: object
+            description: Corps de la requête pour mettre à jour une tâche. Tous les champs sont obligatoires.
+            required:
+                - title
+                - description
+                - done
+            properties:
+                title:
+                    type: string
+                    nullable: false
+                    maxLength: 50
+                    example: Acheter du lait
+                description:
+                    type: string
+                    nullable: false
+                    maxLength: 255
+                    example: 2L demi-écrémé
+                done:
+                    type: boolean
+                    nullable: false
+                    example: true
+
+        Error:
+            type: object
+            description: Erreur de validation (HTTP 400) ou erreur serveur (HTTP 500)
+            required:
+                - message
+            properties:
+                field:
+                    type: string
+                    nullable: true
+                    description: Nom du champ en erreur (null si erreur globale)
+                    example: title
+                message:
+                    type: string
+                    nullable: false
+                    description: Description de l'erreur
+                    example: Le titre est obligatoire.

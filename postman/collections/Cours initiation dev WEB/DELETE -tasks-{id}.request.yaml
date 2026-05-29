@@ -1,5 +1,5 @@
 $kind: http-request
 name: DELETE /tasks/{id}
-url: "{{baseUrl}}/tasks/1"
+url: "{{baseUrl}}/tasks/2"
 method: DELETE
 order: 3969006540850291
